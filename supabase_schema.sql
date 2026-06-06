@@ -119,6 +119,17 @@ CREATE POLICY "Enable all access for weapons" ON weapons FOR ALL USING (true) WI
 CREATE POLICY "Enable all access for countries" ON countries FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Enable all access for news_correlations" ON news_correlations FOR ALL USING (true) WITH CHECK (true);
 
+-- Storage bucket for admin image uploads
+INSERT INTO storage.buckets (id, name, public)
+VALUES ('event-media', 'event-media', true)
+ON CONFLICT (id) DO NOTHING;
+
+CREATE POLICY "Public read event media" ON storage.objects
+  FOR SELECT USING (bucket_id = 'event-media');
+
+CREATE POLICY "Service role upload event media" ON storage.objects
+  FOR INSERT WITH CHECK (bucket_id = 'event-media');
+
 -- ==========================================
 -- SEED INITIAL DATA (Optional)
 -- You can let the client-side Admin Panel sync data or pre-seed here.

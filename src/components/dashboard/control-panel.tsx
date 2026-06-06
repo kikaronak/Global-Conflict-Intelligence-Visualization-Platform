@@ -28,7 +28,7 @@ export default function ControlPanel({
   const t = translations[selectedLanguage];
 
   return (
-    <div className="w-full bg-slate-950/80 border-b border-cyan-500/10 px-6 py-3 backdrop-blur-md sticky top-[77px] z-30">
+    <div className="sticky top-[73px] z-30 w-full border-b border-[var(--border)] bg-[var(--card)]/95 px-6 py-3 backdrop-blur">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
         
         {/* Navigation Tabs */}
@@ -36,10 +36,10 @@ export default function ControlPanel({
           {/* Globe View */}
           <button
             onClick={() => onChangeTab('globe')}
-            className={`px-3 py-1.5 rounded text-xs font-hud tracking-wider flex items-center gap-1.5 border transition-all ${
+            className={`flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
               activeTab === 'globe'
-                ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.1)]'
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-cyan-400 hover:border-slate-700'
+                ? 'border-[var(--foreground)] bg-[var(--accent-muted)] text-[var(--foreground)]'
+                : 'border-[var(--border)] text-[var(--muted)] hover:bg-[var(--accent-muted)]'
             }`}
           >
             <Globe2 className="w-4.5 h-4.5" />
@@ -51,8 +51,8 @@ export default function ControlPanel({
             onClick={() => onChangeTab('comparison')}
             className={`px-3 py-1.5 rounded text-xs font-hud tracking-wider flex items-center gap-1.5 border transition-all ${
               activeTab === 'comparison'
-                ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.1)]'
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-cyan-400 hover:border-slate-700'
+                ? 'border-[var(--foreground)] bg-[var(--accent-muted)] text-[var(--foreground)]'
+                : 'border-[var(--border)] text-[var(--muted)] hover:bg-[var(--accent-muted)]'
             }`}
           >
             <BarChart3 className="w-4.5 h-4.5" />
@@ -64,8 +64,8 @@ export default function ControlPanel({
             onClick={() => onChangeTab('weapons')}
             className={`px-3 py-1.5 rounded text-xs font-hud tracking-wider flex items-center gap-1.5 border transition-all ${
               activeTab === 'weapons'
-                ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.1)]'
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-cyan-400 hover:border-slate-700'
+                ? 'border-[var(--foreground)] bg-[var(--accent-muted)] text-[var(--foreground)]'
+                : 'border-[var(--border)] text-[var(--muted)] hover:bg-[var(--accent-muted)]'
             }`}
           >
             <Database className="w-4.5 h-4.5" />
@@ -77,8 +77,8 @@ export default function ControlPanel({
             onClick={() => onChangeTab('countries')}
             className={`px-3 py-1.5 rounded text-xs font-hud tracking-wider flex items-center gap-1.5 border transition-all ${
               activeTab === 'countries'
-                ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.1)]'
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-cyan-400 hover:border-slate-700'
+                ? 'border-[var(--foreground)] bg-[var(--accent-muted)] text-[var(--foreground)]'
+                : 'border-[var(--border)] text-[var(--muted)] hover:bg-[var(--accent-muted)]'
             }`}
           >
             <ShieldAlert className="w-4.5 h-4.5" />
@@ -90,8 +90,8 @@ export default function ControlPanel({
             onClick={() => onChangeTab('news')}
             className={`px-3 py-1.5 rounded text-xs font-hud tracking-wider flex items-center gap-1.5 border transition-all ${
               activeTab === 'news'
-                ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.1)]'
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-cyan-400 hover:border-slate-700'
+                ? 'border-[var(--foreground)] bg-[var(--accent-muted)] text-[var(--foreground)]'
+                : 'border-[var(--border)] text-[var(--muted)] hover:bg-[var(--accent-muted)]'
             }`}
           >
             <Flame className="w-4.5 h-4.5" />
@@ -103,8 +103,8 @@ export default function ControlPanel({
             onClick={() => onChangeTab('simulation')}
             className={`px-3 py-1.5 rounded text-xs font-hud tracking-wider flex items-center gap-1.5 border transition-all ${
               activeTab === 'simulation'
-                ? 'bg-cyan-500/10 border-cyan-400 text-cyan-400 shadow-[0_0_10px_rgba(0,240,255,0.1)]'
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-cyan-400 hover:border-slate-700'
+                ? 'border-[var(--foreground)] bg-[var(--accent-muted)] text-[var(--foreground)]'
+                : 'border-[var(--border)] text-[var(--muted)] hover:bg-[var(--accent-muted)]'
             }`}
           >
             <ShieldAlert className="w-4.5 h-4.5 text-rose-400" />
@@ -123,7 +123,7 @@ export default function ControlPanel({
               placeholder={t.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full bg-slate-900/60 border border-slate-800 rounded pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono transition-colors"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--background)] py-1.5 pl-9 pr-3 text-xs text-[var(--foreground)] placeholder-[var(--muted)] transition focus:border-[var(--foreground)] focus:outline-none"
             />
           </div>
 
@@ -134,7 +134,7 @@ export default function ControlPanel({
               className={`px-3 py-1.5 rounded text-xs font-hud tracking-wider flex items-center gap-1.5 border transition-all ${
                 isHeatmapMode
                   ? 'bg-red-500/10 border-red-500/40 text-red-400 shadow-[0_0_10px_rgba(239,68,68,0.15)]'
-                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-red-400 hover:border-slate-700'
+                  : 'border-[var(--border)] text-[var(--muted)] hover:bg-red-50 hover:text-red-600'
               }`}
             >
               <Map className="w-4 h-4" />
@@ -143,18 +143,18 @@ export default function ControlPanel({
           )}
 
           {/* Language Selector Dropdown */}
-          <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded px-2 py-1">
-            <Languages className="w-3.5 h-3.5 text-slate-500" />
+          <div className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] px-2 py-1">
+            <Languages className="h-3.5 w-3.5 text-[var(--muted)]" />
             <select
               value={selectedLanguage}
               onChange={(e) => onLanguageChange(e.target.value as Language)}
-              className="bg-transparent text-slate-300 font-hud text-[10px] focus:outline-none cursor-pointer uppercase font-semibold"
+              className="cursor-pointer bg-transparent text-[10px] font-medium uppercase focus:outline-none"
             >
-              <option value="en" className="bg-slate-950 text-slate-200">EN</option>
-              <option value="uk" className="bg-slate-950 text-slate-200">UK</option>
-              <option value="ar" className="bg-slate-950 text-slate-200">AR</option>
-              <option value="fr" className="bg-slate-950 text-slate-200">FR</option>
-              <option value="ru" className="bg-slate-950 text-slate-200">RU</option>
+              <option value="en">EN</option>
+              <option value="uk">UK</option>
+              <option value="ar">AR</option>
+              <option value="fr">FR</option>
+              <option value="ru">RU</option>
             </select>
           </div>
 

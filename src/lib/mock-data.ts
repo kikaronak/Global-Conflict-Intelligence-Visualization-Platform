@@ -61,7 +61,7 @@ export interface Event {
   tags: string[];
   ceasefire_status: boolean;
   military_unit?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface CountryIntelligence {

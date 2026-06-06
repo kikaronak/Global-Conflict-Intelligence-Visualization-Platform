@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Global Conflict Intelligence Platform
 
-## Getting Started
+Next.js dashboard for visualizing conflict events on an interactive 3D globe, with analytics, multi-language support, and a secured admin panel.
 
-First, run the development server:
+## Features
+
+- 3D globe with severity-colored events, heatmap mode, attack arcs, country labels, and image-rich hover tooltips
+- Timeline filtering, search, conflict filters, and GERI risk index
+- Weapons, countries, comparison, news, and airspace simulation views
+- Admin CRUD with CSV import, Supabase Storage image upload, and JWT session auth
+
+## Local development
 
 ```bash
+npm install
+cp .env.example .env.local
+# Set ADMIN_PASSWORD in .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). Admin: [http://localhost:3000/admin/login](http://localhost:3000/admin/login).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `ADMIN_PASSWORD` | Yes (admin) | Server-side admin login password |
+| `ADMIN_SESSION_SECRET` | Recommended | JWT signing secret (defaults to ADMIN_PASSWORD in dev) |
+| `NEXT_PUBLIC_SUPABASE_URL` | No | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | No | Public anon key for reads |
+| `SUPABASE_SERVICE_ROLE_KEY` | No | Server-only key for admin writes & storage |
 
-## Learn More
+Without Supabase, data persists in the browser via `localStorage`.
 
-To learn more about Next.js, take a look at the following resources:
+## Supabase setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Run `supabase_schema.sql` in the Supabase SQL editor.
+2. Create the `event-media` storage bucket (included in schema).
+3. Add env vars to `.env.local` and Vercel.
 
 ## Deploy on Vercel
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+1. Import the repository.
+2. Add all environment variables from `.env.example`.
+3. Deploy — build command: `npm run build`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scripts
+
+- `npm run dev` — development server
+- `npm run build` — production build
+- `npm run lint` — ESLint

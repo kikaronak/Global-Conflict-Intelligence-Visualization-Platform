@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { DbClient } from '../lib/db/client';
 import { Conflict, Event, Weapon, CountryIntelligence, NewsCorrelation } from '../lib/mock-data';
 import { Language, translations } from '../lib/translations';
+import { getUniqueDates } from '../lib/utils/dates';
 
 // Components
 import ConflictHeader from '../components/dashboard/conflict-header';
@@ -19,7 +20,7 @@ import NewsCorrelationComponent from '../components/dashboard/news-correlation';
 import AirspaceViolation from '../components/dashboard/airspace-violation';
 import ComparisonView from '../components/dashboard/comparison-view';
 
-import { Activity, ShieldAlert, Crosshair, Users, Sliders, Database, HeartCrack } from 'lucide-react';
+import { Activity } from 'lucide-react';
 
 export default function Home() {
   // Localization
@@ -69,12 +70,6 @@ export default function Home() {
     }
     loadData();
   }, []);
-
-  // Helpers: Unique dates in events list (chronologically sorted)
-  const getUniqueDates = (evts: Event[]) => {
-    const datesSet = new Set(evts.map((e) => e.timestamp.substring(0, 10)));
-    return Array.from(datesSet).sort();
-  };
 
   const allDates = getUniqueDates(events);
   const selectedDateStr = allDates[timelineIndex];
@@ -134,10 +129,10 @@ export default function Home() {
 
   // Get Threat Status from GERI score
   const getGeriStatus = (score: number) => {
-    if (score >= 80) return { label: 'CRITICAL THREAT ESCALATION', color: 'text-red-500 bg-red-950/20 border-red-500/30' };
-    if (score >= 50) return { label: 'HIGH SECURITY RISK', color: 'text-amber-500 bg-amber-950/20 border-amber-500/30' };
-    if (score >= 20) return { label: 'MODERATE LEVEL', color: 'text-yellow-500 bg-yellow-950/20 border-yellow-500/30' };
-    return { label: 'STABLE SECTOR', color: 'text-cyan-500 bg-cyan-950/20 border-cyan-500/30' };
+    if (score >= 80) return { label: 'Critical escalation', color: 'text-red-700 bg-red-50 border-red-200' };
+    if (score >= 50) return { label: 'High security risk', color: 'text-amber-700 bg-amber-50 border-amber-200' };
+    if (score >= 20) return { label: 'Moderate level', color: 'text-yellow-700 bg-yellow-50 border-yellow-200' };
+    return { label: 'Stable sector', color: 'text-emerald-700 bg-emerald-50 border-emerald-200' };
   };
 
   const geriStatus = getGeriStatus(geriIndex);
@@ -161,39 +156,26 @@ export default function Home() {
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-[#06090d] text-slate-100 min-h-screen relative overflow-x-hidden">
-      
-      {/* Cinematic CRT Scanlines */}
-      <div className="scanlines" />
-
-      {/* Futuristic Tactical Grid Background */}
-      <div className="absolute inset-0 grid-overlay opacity-20 pointer-events-none" />
-
-      {/* Main Top Header HUD */}
-      <header className="px-6 py-4 bg-slate-950/90 border-b border-cyan-500/10 flex flex-col sm:flex-row items-center justify-between gap-4 z-10">
+    <div className="dashboard-shell flex min-h-screen flex-1 flex-col overflow-x-hidden">
+      <header className="z-10 flex flex-col items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--card)] px-6 py-4 sm:flex-row">
         <div className="flex items-center gap-3">
-          {/* Glowing radar scan visual */}
-          <div className="relative w-7 h-7 rounded-full border border-cyan-500/30 flex items-center justify-center">
-            <span className="absolute h-1.5 w-1.5 rounded-full bg-cyan-400 animate-ping" />
-            <span className="relative h-1.5 w-1.5 rounded-full bg-cyan-400" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-muted)] text-sm font-semibold text-[var(--accent)]">
+            GC
           </div>
           <div className="flex flex-col">
-            <h1 className="text-base font-hud font-extrabold text-cyan-400 tracking-wider glow-text-cyan uppercase">
+            <h1 className="text-base font-semibold tracking-tight text-[var(--foreground)]">
               {t.title}
             </h1>
-            <span className="text-[9px] font-mono text-slate-500 tracking-widest">
-              {t.subtitle}
-            </span>
+            <span className="text-xs text-[var(--muted)]">{t.subtitle}</span>
           </div>
         </div>
 
-        {/* Database Terminal Access Button */}
         <div className="flex items-center gap-3">
           <Link
             href="/admin"
-            className="px-4 py-2 rounded bg-cyan-500/10 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-400 hover:text-cyan-300 font-hud text-[10px] tracking-widest flex items-center gap-1.5 transition-all shadow-[0_0_12px_rgba(0,240,255,0.05)]"
+            className="flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] px-4 py-2 text-xs font-medium text-[var(--foreground)] transition hover:bg-[var(--accent-muted)]"
           >
-            <Activity className="w-3.5 h-3.5" />
+            <Activity className="h-3.5 w-3.5" />
             <span>{t.adminPanel}</span>
           </Link>
         </div>
@@ -231,7 +213,7 @@ export default function Home() {
       />
 
       {/* Render Dynamic View based on Navigation Tab */}
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 z-10">
+      <main className="z-10 mx-auto w-full max-w-7xl flex-1 p-6">
         
         {activeTab === 'globe' && (
           <div id="globe-visor-section" className="flex flex-col lg:flex-row gap-6">
@@ -245,14 +227,12 @@ export default function Home() {
                 onSelectEvent={handleFocusEvent}
                 isHeatmapMode={isHeatmapMode}
                 cameraCoords={cameraCoords}
-                lang={lang}
               />
 
               {/* Casualty Analytics Chart inline underneath */}
-              <div className="hud-panel p-5 rounded relative">
-                <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-                <h3 className="text-xs font-hud font-bold text-cyan-400 tracking-wider uppercase mb-4">
-                  CASUALTY TRENDS & WEAPON ANALYSIS
+              <div className="dashboard-card p-5">
+                <h3 className="mb-4 text-sm font-semibold text-[var(--foreground)]">
+                  Casualty trends & weapon analysis
                 </h3>
                 <CasualtyAnalytics events={filteredEvents} lang={lang} />
               </div>
@@ -262,42 +242,35 @@ export default function Home() {
             <div className="w-full lg:w-[360px] space-y-6">
               
               {/* Escalation Risk Forecast Indicator */}
-              <div className="hud-panel p-5 rounded relative space-y-3">
-                <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-                
-                <div className="text-[10px] font-hud text-slate-500 uppercase tracking-wider">
-                  {t.prediction}
-                </div>
+              <div className="dashboard-card space-y-3 p-5">
+                <div className="text-xs font-medium text-[var(--muted)]">{t.prediction}</div>
 
-                <div className="flex items-center justify-between border-b border-slate-900 pb-3">
+                <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
                   <div className="flex flex-col">
-                    <span className="text-lg font-bold font-hud text-slate-100">{geriIndex}%</span>
-                    <span className="text-[8px] font-mono text-slate-500">RISK INDEX SCALE</span>
+                    <span className="text-2xl font-semibold text-[var(--foreground)]">{geriIndex}%</span>
+                    <span className="text-[10px] text-[var(--muted)]">Risk index</span>
                   </div>
-                  <div className={`px-2 py-0.5 rounded border text-[9px] font-hud uppercase tracking-widest ${geriStatus.color}`}>
+                  <div className={`rounded-lg border px-2 py-1 text-[10px] font-medium ${geriStatus.color}`}>
                     {geriStatus.label}
                   </div>
                 </div>
 
-                {/* Simulated ESC Risk Gauge */}
-                <div className="w-full bg-slate-950 h-2 rounded-full overflow-hidden flex">
-                  <div className="bg-emerald-500 h-full w-[30%]" />
-                  <div className="bg-yellow-500 h-full w-[30%]" />
-                  <div className="bg-orange-500 h-full w-[20%]" />
-                  <div className="bg-rose-500 h-full w-[20%]" />
+                <div className="flex h-2 w-full overflow-hidden rounded-full">
+                  <div className="h-full w-[30%] bg-emerald-400" />
+                  <div className="h-full w-[30%] bg-yellow-400" />
+                  <div className="h-full w-[20%] bg-orange-400" />
+                  <div className="h-full w-[20%] bg-rose-400" />
                 </div>
-                
-                <p className="text-[9.5px] font-mono text-slate-500 leading-normal">
-                  *Index computed autonomously via recent strike density vectors, casualties volume, and weapon system ratings.
+
+                <p className="text-[11px] leading-relaxed text-[var(--muted)]">
+                  Computed from strike density, casualties, and severity distribution in the current filter.
                 </p>
               </div>
 
               {/* Recent Strikes feed */}
-              <div className="hud-panel p-5 rounded relative flex flex-col justify-between h-[412px]">
-                <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-                
-                <div className="text-[10px] font-hud text-slate-400 uppercase tracking-widest border-b border-slate-900 pb-2 mb-3">
-                  REAL-TIME INCIDENT FEED ({filteredEvents.length})
+              <div className="dashboard-card flex h-[412px] flex-col justify-between p-5">
+                <div className="mb-3 border-b border-[var(--border)] pb-2 text-xs font-medium text-[var(--muted)]">
+                  Incident feed ({filteredEvents.length})
                 </div>
 
                 {filteredEvents.length > 0 ? (
@@ -306,28 +279,28 @@ export default function Home() {
                       <div
                         key={evt.id}
                         onClick={() => handleFocusEvent(evt)}
-                        className="p-2.5 bg-slate-900/40 hover:bg-slate-900 border border-slate-900 hover:border-cyan-500/20 rounded cursor-pointer transition-all flex flex-col justify-between gap-1.5 font-mono text-[9.5px]"
+                        className="flex cursor-pointer flex-col justify-between gap-1.5 rounded-lg border border-[var(--border)] p-2.5 text-[11px] transition hover:border-neutral-300 hover:bg-neutral-50"
                       >
-                        <div className="flex items-center justify-between text-[8px] text-slate-500">
+                        <div className="flex items-center justify-between text-[10px] text-[var(--muted)]">
                           <span>{new Date(evt.timestamp).toLocaleTimeString()}</span>
                           <span className="uppercase">{evt.weapon_class}</span>
                         </div>
-                        <div className="text-slate-200 font-bold">
+                        <div className="font-medium text-[var(--foreground)]">
                           {evt.attacker} ➔ {evt.victim}
                         </div>
-                        <div className="text-slate-400 leading-relaxed truncate">
+                        <div className="truncate text-[var(--muted)]">
                           {evt.impact_description}
                         </div>
-                        <div className="flex justify-between items-center text-[8px] pt-1.5 border-t border-slate-950/60 text-slate-500">
-                          <span>CAS: <b className="text-rose-400">{evt.casualties.deaths}D / {evt.casualties.wounded}W</b></span>
-                          <span className="text-cyan-400 font-hud">DETAILS ➔</span>
+                        <div className="flex items-center justify-between border-t border-[var(--border)] pt-1.5 text-[10px] text-[var(--muted)]">
+                          <span>Casualties: <b className="text-red-600">{evt.casualties.deaths}D / {evt.casualties.wounded}W</b></span>
+                          <span className="font-medium text-[var(--foreground)]">Details →</span>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <div className="flex-1 flex flex-col items-center justify-center border border-dashed border-slate-900 rounded text-slate-600 italic font-mono text-[10px]">
-                    NO ACTIVE INCIDENTS DETECTED IN THIS CHRONOLOGICAL RANGE
+                  <div className="flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed border-[var(--border)] text-xs italic text-[var(--muted)]">
+                    No incidents in this date range
                   </div>
                 )}
               </div>
@@ -338,10 +311,9 @@ export default function Home() {
 
         {/* Tab: Comparison View */}
         {activeTab === 'comparison' && (
-          <div className="hud-panel p-6 rounded relative">
-            <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyan-400" />
-            <h2 className="text-sm font-hud font-bold text-cyan-400 tracking-wider uppercase mb-6">
-              STRATEGIC SECTOR COMPARISON MODULE
+          <div className="dashboard-card p-6">
+            <h2 className="mb-6 text-sm font-semibold text-[var(--foreground)]">
+              Strategic sector comparison
             </h2>
             <ComparisonView conflicts={conflicts} events={events} lang={lang} />
           </div>
@@ -349,10 +321,9 @@ export default function Home() {
 
         {/* Tab: Weapons Spec Encyclopedia */}
         {activeTab === 'weapons' && (
-          <div className="hud-panel p-6 rounded relative">
-            <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyan-400" />
-            <h2 className="text-sm font-hud font-bold text-cyan-400 tracking-wider uppercase mb-6">
-              SYSTEM INTEL: WEAPONS SPECIFICATION ENCYCLOPEDIA
+          <div className="dashboard-card p-6">
+            <h2 className="mb-6 text-sm font-semibold text-[var(--foreground)]">
+              Weapons intelligence
             </h2>
             <WeaponIntelligence weapons={weapons} events={events} onSelectEvent={handleFocusEvent} lang={lang} />
           </div>
@@ -360,10 +331,9 @@ export default function Home() {
 
         {/* Tab: Countries Intel Profile */}
         {activeTab === 'countries' && (
-          <div className="hud-panel p-6 rounded relative">
-            <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyan-400" />
-            <h2 className="text-sm font-hud font-bold text-cyan-400 tracking-wider uppercase mb-6">
-              GEOPOLITICAL COUNTRY COALITION INDEX
+          <div className="dashboard-card p-6">
+            <h2 className="mb-6 text-sm font-semibold text-[var(--foreground)]">
+              Country intelligence
             </h2>
             <CountryIntelligenceComponent countries={countries} events={events} onSelectEvent={handleFocusEvent} lang={lang} />
           </div>
@@ -371,10 +341,9 @@ export default function Home() {
 
         {/* Tab: News Correlation Narrative timeline */}
         {activeTab === 'news' && (
-          <div className="hud-panel p-6 rounded relative">
-            <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyan-400" />
-            <h2 className="text-sm font-hud font-bold text-cyan-400 tracking-wider uppercase mb-6">
-              TACTICAL INCIDENT & NEWS CORRELATION TRACKER
+          <div className="dashboard-card p-6">
+            <h2 className="mb-6 text-sm font-semibold text-[var(--foreground)]">
+              News correlation
             </h2>
             <NewsCorrelationComponent news={news} events={events} onSelectEvent={handleFocusEvent} lang={lang} />
           </div>
@@ -382,10 +351,9 @@ export default function Home() {
 
         {/* Tab: Interception Simulator */}
         {activeTab === 'simulation' && (
-          <div className="hud-panel p-6 rounded relative">
-            <div className="absolute top-0 left-0 w-2 h-2 border-t border-l border-cyan-400" />
-            <h2 className="text-sm font-hud font-bold text-cyan-400 tracking-wider uppercase mb-6">
-              TACTICAL AIRSPACE RADAR INTERCEPTION SIMULATOR
+          <div className="dashboard-card p-6">
+            <h2 className="mb-6 text-sm font-semibold text-[var(--foreground)]">
+              Airspace interception simulator
             </h2>
             <AirspaceViolation lang={lang} />
           </div>

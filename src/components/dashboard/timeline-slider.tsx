@@ -22,23 +22,22 @@ export default function TimelineSlider({
   lang,
 }: TimelineSliderProps) {
   const t = translations[lang];
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const indexRef = useRef(selectedDateIndex);
 
-  // Handle Autoplay Loop
+  useEffect(() => {
+    indexRef.current = selectedDateIndex;
+  }, [selectedDateIndex]);
+
   useEffect(() => {
     if (isPlaying) {
       intervalRef.current = setInterval(() => {
-        onSelectDateIndex((prevIndex) => {
-          if (prevIndex >= dates.length - 1) {
-            return 0; // Loop back to start
-          }
-          return prevIndex + 1;
-        });
-      }, 2500); // 2.5s step time
-    } else {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
+        const next =
+          indexRef.current >= dates.length - 1 ? 0 : indexRef.current + 1;
+        onSelectDateIndex(next);
+      }, 2500);
+    } else if (intervalRef.current) {
+      clearInterval(intervalRef.current);
     }
 
     return () => {
@@ -82,7 +81,7 @@ export default function TimelineSlider({
   if (dates.length === 0) return null;
 
   return (
-    <div className="w-full px-6 py-4 bg-slate-950/70 border-b border-cyan-500/10 backdrop-blur-md sticky top-0 z-40">
+    <div className="sticky top-0 z-40 w-full border-b border-[var(--border)] bg-[var(--card)] px-6 py-4 backdrop-blur">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-4">
         
         {/* Playback Controls Panel */}

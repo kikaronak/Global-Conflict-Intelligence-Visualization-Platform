@@ -90,6 +90,11 @@ export class LocalDatabase {
     setStorageItem('gcip_events', filtered);
   }
 
+  static replaceAllEvents(events: Event[]): void {
+    this.initialize();
+    setStorageItem('gcip_events', events);
+  }
+
   static addConflict(conflict: Omit<Conflict, 'id'>): Conflict {
     const conflicts = this.getConflicts();
     const newConflict: Conflict = {

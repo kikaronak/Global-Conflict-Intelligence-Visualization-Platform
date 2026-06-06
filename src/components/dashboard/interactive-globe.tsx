@@ -1,32 +1,24 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import { Event, Conflict } from '../../lib/mock-data';
-import { Language, translations } from '../../lib/translations';
-import { ShieldAlert, Crosshair, Users, Info } from 'lucide-react';
-
-// Dynamically import react-globe.gl to prevent SSR errors
+import { useIsClient } from '../../lib/hooks/use-is-client';
 import dynamic from 'next/dynamic';
+
 const Globe = dynamic(() => import('react-globe.gl'), {
   ssr: false,
   loading: () => <GlobeFallback />,
 });
 
-// Fullback loading state representing a tactical military radar sweep
+type GlobeInstance = {
+  pointOfView: (coords: { lat: number; lng: number; altitude: number }, ms: number) => void;
+};
+
 function GlobeFallback() {
   return (
-    <div className="w-full h-[550px] bg-[#03060a] border border-cyan-500/10 rounded-lg flex flex-col items-center justify-center relative overflow-hidden">
-      {/* Radar sweep lines */}
-      <div className="absolute w-[300px] h-[300px] rounded-full border border-cyan-500/20 flex items-center justify-center">
-        <div className="absolute w-[200px] h-[200px] rounded-full border border-cyan-500/15 flex items-center justify-center">
-          <div className="absolute w-[100px] h-[100px] rounded-full border border-cyan-500/10" />
-        </div>
-        {/* Sweep arm */}
-        <div className="absolute top-0 left-0 w-1/2 h-1/2 bg-gradient-to-tr from-cyan-500/20 to-transparent origin-bottom-right animate-radar" style={{ transformOrigin: '100% 100%' }} />
-      </div>
-      <div className="z-10 font-hud text-xs text-cyan-400 tracking-widest uppercase animate-pulse">
-        CALIBRATING GLOBAL TELEMETRY SENSORS...
-      </div>
+    <div className="flex h-[550px] w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
+      <div className="mb-3 h-8 w-8 animate-spin rounded-full border-2 border-[var(--border)] border-t-[var(--accent)]" />
+      <div className="text-xs font-medium text-[var(--muted)]">Loading map…</div>
     </div>
   );
 }
@@ -38,176 +30,186 @@ interface InteractiveGlobeProps {
   onSelectEvent: (event: Event) => void;
   isHeatmapMode: boolean;
   cameraCoords: { lat: number; lng: number; zoom: number } | null;
-  lang: Language;
+}
+
+const EARTH_TEXTURE = 'https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg';
+const BUMP_TEXTURE = 'https://unpkg.com/three-globe/example/img/earth-topology.png';
+
+function getSeverityColor(severity: string): string {
+  switch (severity) {
+    case 'extreme':
+      return '#ef4444';
+    case 'high':
+      return '#f59e0b';
+    case 'medium':
+      return '#22c55e';
+    case 'low':
+    default:
+      return '#6366f1';
+  }
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function generateEventHtmlLabel(event: Event): string {
+  const color = getSeverityColor(event.severity);
+  const dateStr = new Date(event.timestamp).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const imageUrl = event.media_urls?.[0];
+  const imageBlock = imageUrl
+    ? `<img src="${escapeHtml(imageUrl)}" alt="" style="width:100%;max-height:88px;object-fit:cover;border-radius:6px;margin-bottom:8px;border:1px solid rgba(0,0,0,0.08);" />`
+    : '';
+
+  return `
+    <div class="scene-tooltip" style="border-left: 3px solid ${color};">
+      ${imageBlock}
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;">
+        <span style="font-weight:600;font-size:12px;">${escapeHtml(event.attacker)} → ${escapeHtml(event.victim)}</span>
+        <span style="font-size:10px;color:#64748b;">${dateStr}</span>
+      </div>
+      <div style="font-size:11px;color:#334155;line-height:1.5;">
+        <div><span style="color:#94a3b8;">Weapon:</span> ${escapeHtml(event.weapon_used)}</div>
+        <div><span style="color:#94a3b8;">Location:</span> ${escapeHtml(event.country)}</div>
+        <div><span style="color:#94a3b8;">Casualties:</span> <span style="color:#e11d48;font-weight:600;">${event.casualties.deaths}D / ${event.casualties.wounded}W</span></div>
+      </div>
+      <p style="font-size:11px;color:#64748b;margin-top:8px;padding-top:8px;border-top:1px solid #e2e8f0;">${escapeHtml(event.impact_description)}</p>
+    </div>
+  `;
 }
 
 export default function InteractiveGlobe({
   events,
   conflicts,
-  selectedConflict,
   onSelectEvent,
   isHeatmapMode,
   cameraCoords,
-  lang,
 }: InteractiveGlobeProps) {
-  const globeRef = useRef<any>();
-  const [mounted, setMounted] = useState(false);
-  const t = translations[lang];
+  const globeRef = useRef<GlobeInstance | null>(null);
+  const mounted = useIsClient();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Handle camera adjustments from page-level card selection clicks
   useEffect(() => {
     if (mounted && globeRef.current && cameraCoords) {
       const { lat, lng, zoom } = cameraCoords;
-      // Convert zoom factor into altitude (e.g. smaller value is closer)
       const altitude = 2.5 / zoom;
       globeRef.current.pointOfView({ lat, lng, altitude }, 2000);
     }
   }, [cameraCoords, mounted]);
 
-  if (!mounted) return <GlobeFallback />;
-
-  // Get color hex values according to strike severity index
-  const getSeverityColor = (severity: string) => {
-    switch (severity) {
-      case 'extreme':
-        return '#ef4444'; // Red-orange
-      case 'high':
-        return '#f59e0b'; // Amber
-      case 'medium':
-        return '#10b981'; // Green
-      case 'low':
-      default:
-        return '#06b6d4'; // Cyan
-    }
-  };
-
-  // Filter events that have both origin and destination coordinates to show paths
-  const arcEvents = events.filter(
-    (e) =>
-      e.route_origin_lat !== undefined &&
-      e.route_origin_long !== undefined &&
-      e.route_dest_lat !== undefined &&
-      e.route_dest_long !== undefined
+  const arcEvents = useMemo(
+    () =>
+      events.filter(
+        (e) =>
+          e.route_origin_lat !== undefined &&
+          e.route_origin_long !== undefined &&
+          e.route_dest_lat !== undefined &&
+          e.route_dest_long !== undefined
+      ),
+    [events]
   );
 
-  // Construct HTML Tooltip Card dynamically for hover events
-  const generateEventHtmlLabel = (event: Event) => {
-    const color = getSeverityColor(event.severity);
-    const dateStr = new Date(event.timestamp).toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-    });
+  const countryLabels = useMemo(() => {
+    const byCountry = new Map<string, { lat: number; lng: number; name: string }>();
+    for (const evt of events) {
+      if (!byCountry.has(evt.country)) {
+        byCountry.set(evt.country, { lat: evt.lat, lng: evt.long, name: evt.country });
+      }
+    }
+    for (const c of conflicts) {
+      if (!byCountry.has(c.name)) {
+        byCountry.set(c.name, { lat: c.default_lat, lng: c.default_long, name: c.name });
+      }
+    }
+    return Array.from(byCountry.values());
+  }, [events, conflicts]);
 
-    return `
-      <div class="scene-tooltip font-sans" style="border-left: 3px solid ${color} !important;">
-        <div class="flex items-center justify-between gap-4 mb-2">
-          <span class="font-hud font-bold text-xs uppercase tracking-wider text-cyan-400" style="text-shadow: 0 0 6px rgba(0, 240, 255, 0.4)">
-            ${event.attacker} ➔ ${event.victim}
-          </span>
-          <span class="text-[9px] font-mono text-slate-400">${dateStr}</span>
-        </div>
-        <div class="text-[10px] text-slate-300 font-mono mb-2 flex flex-col gap-0.5">
-          <div class="flex items-center gap-1">
-            <span class="text-slate-500">Weapon:</span> <span class="text-slate-200 font-semibold">${event.weapon_used}</span>
+  if (!mounted) return <GlobeFallback />;
+
+  const heatmapExtras = isHeatmapMode
+    ? {
+        hexBinPointsData: events,
+        hexBinPointLat: 'lat',
+        hexBinPointLng: 'long',
+        hexLabel: (bin: { points: object[] }) => {
+          const pts = bin.points as Event[];
+          const casualties = pts.reduce(
+            (acc, cur) => acc + cur.casualties.deaths + cur.casualties.wounded,
+            0
+          );
+          return `
+          <div class="scene-tooltip">
+            <div style="font-weight:600;font-size:12px;color:#e11d48;margin-bottom:4px;">Concentration zone</div>
+            <div style="font-size:11px;color:#334155;">
+              Events: ${pts.length}<br/>
+              Casualties: ${casualties}
+            </div>
           </div>
-          <div class="flex items-center gap-1">
-            <span class="text-slate-500">Location:</span> <span class="text-slate-200">${event.country} (${event.lat.toFixed(2)}, ${event.long.toFixed(2)})</span>
-          </div>
-          <div class="flex items-center gap-1">
-            <span class="text-slate-500">Casualties:</span> <span class="text-rose-400 font-bold">${event.casualties.deaths} Deaths, ${event.casualties.wounded} Injured</span>
-          </div>
-        </div>
-        <p class="text-[10px] text-slate-400 leading-relaxed border-t border-slate-800 pt-1.5">${event.impact_description}</p>
-      </div>
-    `;
-  };
+        `;
+        },
+        hexBinResolution: 4,
+        hexBinMerge: true,
+        hexBinAltitude: (bin: { points: object[] }) =>
+          Math.min(bin.points.length * 0.08, 0.4),
+      }
+    : {};
 
   return (
-    <div className="relative w-full h-[550px] bg-[#03060a] border border-cyan-500/10 rounded-lg overflow-hidden select-none">
-      
-      {/* HUD Telemetry Frame Brackets */}
-      <div className="absolute inset-0 pointer-events-none z-10">
-        <div className="absolute top-3 left-3 font-hud text-[9px] text-cyan-500/40 tracking-wider">
-          TACTICAL GIS SPATIAL COMPASS // AUTONOMIC GRID
+    <div className="relative h-[550px] w-full select-none overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--card)]">
+      <div className="pointer-events-none absolute inset-0 z-10">
+        <div className="absolute left-4 top-4 text-xs font-medium text-[var(--muted)]">
+          Geographic incident map
         </div>
-        <div className="absolute bottom-3 left-3 font-mono text-[9px] text-cyan-500/30">
-          ALT: 6500KM // GRID_DRIFT: OK // SCAN_FREQ: 9.4GHZ
-        </div>
-        <div className="absolute bottom-3 right-3 flex items-center gap-4 text-slate-500 font-mono text-[9px]">
-          <div className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 bg-cyan-400 rounded-full" />
-            <span>LOW</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 bg-emerald-500 rounded-full" />
-            <span>MED</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 bg-amber-500 rounded-full" />
-            <span>HIGH</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 bg-rose-500 rounded-full" />
-            <span>CRIT</span>
+        <div className="absolute bottom-4 left-4 rounded-lg border border-[var(--border)] bg-white/90 px-3 py-2 text-[10px] text-[var(--muted)] shadow-sm backdrop-blur">
+          <div className="mb-1 font-medium text-[var(--foreground)]">Threat level</div>
+          <div className="flex flex-wrap gap-3">
+            <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-indigo-500" /> Low</span>
+            <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-emerald-500" /> Med</span>
+            <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-amber-500" /> High</span>
+            <span className="flex items-center gap-1"><i className="inline-block h-2 w-2 rounded-full bg-rose-500" /> Critical</span>
           </div>
         </div>
-        {/* Border corner accents */}
-        <div className="absolute top-0 left-0 w-3 h-3 border-t border-l border-cyan-400/40" />
-        <div className="absolute top-0 right-0 w-3 h-3 border-t border-r border-cyan-400/40" />
-        <div className="absolute bottom-0 left-0 w-3 h-3 border-b border-l border-cyan-400/40" />
-        <div className="absolute bottom-0 right-0 w-3 h-3 border-b border-r border-cyan-400/40" />
       </div>
 
       <Globe
-        ref={globeRef}
-        globeImageUrl="//unpkg.com/three-globe/example/img/earth-night.jpg"
-        bumpImageUrl="//unpkg.com/three-globe/example/img/earth-topology.png"
-        backgroundImageUrl="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" // Transparent gif
-        
-        // --- 1. Vector Strike Pins (Normal Mode) ---
+        ref={globeRef as React.RefObject<never>}
+        globeImageUrl={EARTH_TEXTURE}
+        bumpImageUrl={BUMP_TEXTURE}
+        backgroundColor="rgba(248,250,252,0)"
+        labelsData={countryLabels}
+        labelLat="lat"
+        labelLng="lng"
+        labelText="name"
+        labelSize={1.1}
+        labelColor={() => 'rgba(15, 23, 42, 0.85)'}
+        labelDotRadius={0.25}
+        labelResolution={2}
         pointsData={!isHeatmapMode ? events : []}
         pointLat="lat"
         pointLng="long"
-        pointColor={(e: any) => getSeverityColor((e as Event).severity)}
+        pointColor={(e: object) => getSeverityColor((e as Event).severity)}
         pointRadius={0.4}
         pointAltitude={0.03}
         pointsMerge={false}
-        pointLabel={generateEventHtmlLabel}
-        onPointClick={(e: any) => onSelectEvent(e as Event)}
-
-        // --- 2. 3D Glowing Heatmap Pillars (Heatmap Mode) ---
-        hexBinPointsData={isHeatmapMode ? events : []}
-        hexBinPointLat="lat"
-        hexBinPointLng="long"
-        hexLabel={(bin: any) => `
-          <div class="scene-tooltip font-sans">
-            <div class="font-hud font-bold text-xs text-rose-400 mb-1">CONCENTRATION ZONE</div>
-            <div class="text-[10px] text-slate-300 font-mono">
-              Events: ${bin.points.length}<br/>
-              Total Casualties: ${bin.points.reduce((acc: number, cur: any) => acc + cur.casualties.deaths + cur.casualties.wounded, 0)}
-            </div>
-          </div>
-        `}
-        hexBinResolution={4}
-        hexBinMerge={true}
-        hexColor={() => 'rgba(239, 68, 68, 0.7)'}
-        hexAltitude={(bin: any) => Math.min(bin.points.length * 0.08, 0.4)}
-        
-        // --- 3. Animated Trajectory Arcs (Drones/Missiles) ---
+        pointLabel={(e: object) => generateEventHtmlLabel(e as Event)}
+        onPointClick={(e: object) => onSelectEvent(e as Event)}
+        {...heatmapExtras}
         arcsData={!isHeatmapMode ? arcEvents : []}
         arcStartLat="route_origin_lat"
         arcStartLng="route_origin_long"
         arcEndLat="route_dest_lat"
         arcEndLng="route_dest_long"
-        arcColor={(e: any) => [
-          getSeverityColor((e as Event).severity), 
-          'rgba(239, 68, 68, 0.1)'
+        arcColor={(e: object) => [
+          getSeverityColor((e as Event).severity),
+          'rgba(99, 102, 241, 0.2)',
         ]}
         arcDashLength={0.4}
         arcDashGap={1.5}

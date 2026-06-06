@@ -83,40 +83,37 @@ export default function CasualtyAnalytics({ events, lang }: CasualtyAnalyticsPro
     A,
   }));
 
-  const COLORS = ['#ef4444', '#00f0ff'];
+  const COLORS = ['#ef4444', '#6366f1'];
 
   return (
     <div className="space-y-6">
       
       {/* Metrics Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-hud">
-        <div className="hud-panel p-4 rounded relative flex items-center gap-3">
-          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 font-sans">
+        <div className="hud-panel p-4 rounded flex items-center gap-3">
           <HeartCrack className="w-8 h-8 text-rose-500 animate-pulse" />
           <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 uppercase tracking-widest">CRITICAL FATALITIES</span>
+            <span className="text-[10px] text-slate-450 uppercase tracking-wider font-semibold">CRITICAL FATALITIES</span>
             <span className="text-xl font-bold text-slate-200 glow-text-red">
               {events.reduce((acc, cur) => acc + cur.casualties.deaths, 0)}
             </span>
           </div>
         </div>
 
-        <div className="hud-panel p-4 rounded relative flex items-center gap-3">
-          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-          <Users className="w-8 h-8 text-cyan-400" />
+        <div className="hud-panel p-4 rounded flex items-center gap-3">
+          <Users className="w-8 h-8 text-indigo-400" />
           <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 uppercase tracking-widest">TACTICAL INJURIES</span>
+            <span className="text-[10px] text-slate-455 uppercase tracking-wider font-semibold">RECORDED INJURIES</span>
             <span className="text-xl font-bold text-slate-200 glow-text-cyan">
               {events.reduce((acc, cur) => acc + cur.casualties.wounded, 0)}
             </span>
           </div>
         </div>
 
-        <div className="hud-panel p-4 rounded relative flex items-center gap-3">
-          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
+        <div className="hud-panel p-4 rounded flex items-center gap-3">
           <ShieldAlert className="w-8 h-8 text-amber-500" />
           <div className="flex flex-col">
-            <span className="text-[10px] text-slate-500 uppercase tracking-widest">TOTAL ENGAGEMENTS</span>
+            <span className="text-[10px] text-slate-450 uppercase tracking-wider font-semibold">TOTAL INCIDENTS</span>
             <span className="text-xl font-bold text-slate-200 glow-text-yellow">
               {events.length}
             </span>
@@ -128,9 +125,8 @@ export default function CasualtyAnalytics({ events, lang }: CasualtyAnalyticsPro
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Casualty Timeline Area Chart */}
-        <div className="hud-panel p-4 rounded relative h-[300px] flex flex-col justify-between">
-          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-          <h3 className="text-xs font-hud font-bold text-cyan-400/90 tracking-wider uppercase mb-3 flex items-center gap-2">
+        <div className="hud-panel p-4 rounded h-[300px] flex flex-col justify-between">
+          <h3 className="text-xs font-hud font-bold text-indigo-400 tracking-wider uppercase mb-3 flex items-center gap-2">
             <span>CHRONOLOGICAL CASUALTY ANALYSIS</span>
           </h3>
           <div className="flex-1 w-full text-[10px] font-mono">
@@ -142,35 +138,34 @@ export default function CasualtyAnalytics({ events, lang }: CasualtyAnalyticsPro
                     <stop offset="95%" stopColor="#ef4444" stopOpacity={0}/>
                   </linearGradient>
                   <linearGradient id="colorWounded" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#00f0ff" stopOpacity={0.4}/>
-                    <stop offset="95%" stopColor="#00f0ff" stopOpacity={0}/>
+                    <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4}/>
+                    <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
                   </linearGradient>
                 </defs>
                 <XAxis dataKey="dateStr" stroke="#334155" />
                 <YAxis stroke="#334155" />
-                <Tooltip contentStyle={{ backgroundColor: '#020617', borderColor: '#00f0ff33', color: '#fff' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#6366f133', color: '#fff' }} />
                 <Area type="monotone" dataKey="deaths" stroke="#ef4444" fillOpacity={1} fill="url(#colorDeaths)" name={t.deaths} />
-                <Area type="monotone" dataKey="wounded" stroke="#00f0ff" fillOpacity={1} fill="url(#colorWounded)" name={t.wounded} />
+                <Area type="monotone" dataKey="wounded" stroke="#6366f1" fillOpacity={1} fill="url(#colorWounded)" name={t.wounded} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
         {/* Weapons Frequency Bar Chart */}
-        <div className="hud-panel p-4 rounded relative h-[300px] flex flex-col justify-between">
-          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-          <h3 className="text-xs font-hud font-bold text-cyan-400/90 tracking-wider uppercase mb-3">
-            WEAPON CLASS USAGE FREQUENCY
+        <div className="hud-panel p-4 rounded h-[300px] flex flex-col justify-between">
+          <h3 className="text-xs font-hud font-bold text-indigo-400 tracking-wider uppercase mb-3">
+            WEAPON SYSTEM FREQUENCY
           </h3>
           <div className="flex-1 w-full text-[10px] font-mono">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weaponData}>
                 <XAxis dataKey="name" stroke="#334155" />
                 <YAxis stroke="#334155" />
-                <Tooltip contentStyle={{ backgroundColor: '#020617', borderColor: '#00f0ff33', color: '#fff' }} />
-                <Bar dataKey="count" fill="#00f0ff" name="Strikes">
+                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#6366f133', color: '#fff' }} />
+                <Bar dataKey="count" fill="#6366f1" name="Strikes">
                   {weaponData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={index % 2 === 0 ? '#00f0ff' : '#10b981'} />
+                    <Cell key={`cell-${index}`} fill={index % 2 === 0 ? '#6366f1' : '#10b981'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -179,9 +174,8 @@ export default function CasualtyAnalytics({ events, lang }: CasualtyAnalyticsPro
         </div>
 
         {/* Civilian Impact Pie Chart */}
-        <div className="hud-panel p-4 rounded relative h-[300px] flex flex-col justify-between">
-          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-          <h3 className="text-xs font-hud font-bold text-cyan-400/90 tracking-wider uppercase mb-3">
+        <div className="hud-panel p-4 rounded h-[300px] flex flex-col justify-between">
+          <h3 className="text-xs font-hud font-bold text-indigo-400 tracking-wider uppercase mb-3">
             CIVILIAN COLLATERAL DAMAGE RATIO
           </h3>
           <div className="flex-1 w-full text-[10px] font-mono relative">
@@ -200,7 +194,7 @@ export default function CasualtyAnalytics({ events, lang }: CasualtyAnalyticsPro
                     <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ backgroundColor: '#020617', borderColor: '#00f0ff33', color: '#fff' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#6366f133', color: '#fff' }} />
                 <Legend verticalAlign="bottom" height={36} />
               </PieChart>
             </ResponsiveContainer>
@@ -208,18 +202,17 @@ export default function CasualtyAnalytics({ events, lang }: CasualtyAnalyticsPro
         </div>
 
         {/* Tactical Threat Severity Radar */}
-        <div className="hud-panel p-4 rounded relative h-[300px] flex flex-col justify-between">
-          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-          <h3 className="text-xs font-hud font-bold text-cyan-400/90 tracking-wider uppercase mb-3">
-            SECTOR THREAT SEVERITY SPREAD
+        <div className="hud-panel p-4 rounded h-[300px] flex flex-col justify-between">
+          <h3 className="text-xs font-hud font-bold text-indigo-400 tracking-wider uppercase mb-3">
+            SECTOR SEVERITY SPREAD
           </h3>
           <div className="flex-1 w-full text-[10px] font-mono">
             <ResponsiveContainer width="100%" height="100%">
-              <RadarChart cx="50%" cy="50%" radius="70%" data={radarData}>
+              <RadarChart cx="50%" cy="50%" outerRadius="70%" data={radarData}>
                 <PolarGrid stroke="#1e293b" />
                 <PolarAngleAxis dataKey="subject" stroke="#64748b" />
                 <PolarRadiusAxis stroke="#1e293b" />
-                <Radar name="Severity" dataKey="A" stroke="#00f0ff" fill="#00f0ff" fillOpacity={0.15} />
+                <Radar name="Severity" dataKey="A" stroke="#6366f1" fill="#6366f1" fillOpacity={0.15} />
               </RadarChart>
             </ResponsiveContainer>
           </div>

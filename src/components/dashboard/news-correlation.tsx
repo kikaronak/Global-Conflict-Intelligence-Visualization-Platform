@@ -100,7 +100,7 @@ export default function NewsCorrelationComponent({
                       {matchingEvent.attacker} ➔ {matchingEvent.victim}
                     </span>
                     <span className="text-slate-400 mt-1 text-[9px]">
-                      WEAPON: <span className="text-cyan-400 font-semibold">{matchingEvent.weapon_used}</span> // TARGET: {matchingEvent.country}
+                      WEAPON: <span className="text-cyan-400 font-semibold">{matchingEvent.weapon_used}</span> · TARGET: {matchingEvent.country}
                     </span>
                   </div>
                   <button

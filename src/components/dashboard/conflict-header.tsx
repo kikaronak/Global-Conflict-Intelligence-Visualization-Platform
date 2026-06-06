@@ -31,7 +31,6 @@ export default function ConflictHeader({
     let totalDeaths = 0;
     let totalWounded = 0;
     const weaponCounts: Record<string, number> = {};
-    let latestDate: Date | null = null;
 
     conflictEvents.forEach((e) => {
       totalDeaths += e.casualties.deaths;
@@ -39,12 +38,14 @@ export default function ConflictHeader({
 
       const wClass = e.weapon_class || 'Unknown';
       weaponCounts[wClass] = (weaponCounts[wClass] || 0) + 1;
-
-      const evtDate = new Date(e.timestamp);
-      if (!latestDate || evtDate > latestDate) {
-        latestDate = evtDate;
-      }
     });
+
+    // Resolve latest date using Math.max to avoid TypeScript type narrowing issues
+    let latestDate: Date | null = null;
+    if (conflictEvents.length > 0) {
+      const timestamps = conflictEvents.map((e) => new Date(e.timestamp).getTime());
+      latestDate = new Date(Math.max(...timestamps));
+    }
 
     // Dominant weapon
     let dominantWeapon = 'N/A';
@@ -109,16 +110,10 @@ export default function ConflictHeader({
                   : 'border-slate-800 bg-slate-900/60 hover:border-slate-700'
               }`}
             >
-              {/* Radar scanner visual helper on selected card */}
+              {/* Top border glowing active line */}
               {isSelected && (
                 <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent animate-pulse" />
               )}
-
-              {/* Card Corners */}
-              <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-slate-700" />
-              <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-slate-700" />
-              <div className="absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l border-slate-700" />
-              <div className="absolute bottom-0 right-0 w-1.5 h-1.5 border-b border-r border-slate-700" />
 
               <div>
                 <div className="flex items-center justify-between gap-1 mb-1">

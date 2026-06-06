@@ -1,229 +1,99 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 :root {
-  --background: #06090d;
-  --foreground: #f1f5f9;
-  
-  --hud-cyan: #00f0ff;
-  --hud-green: #10b981;
-  --hud-yellow: #f59e0b;
-  --hud-red: #ef4444;
-  --hud-extreme: #7f1d1d;
-  
-  --panel-bg: rgba(6, 9, 13, 0.75);
-  --panel-border: rgba(0, 240, 255, 0.15);
-  --panel-border-active: rgba(0, 240, 255, 0.4);
+  --background: #fafafa;
+  --foreground: #171717;
+  --card: #ffffff;
+  --border: #e5e5e5;
+  --muted: #737373;
+  --accent: #171717;
+  --accent-muted: #f5f5f5;
+  --accent-hover: #404040;
+
+  --severity-low: #6366f1;
+  --severity-medium: #22c55e;
+  --severity-high: #f59e0b;
+  --severity-extreme: #ef4444;
+
+  --panel-bg: #ffffff;
+  --panel-border: #e5e5e5;
+  --panel-border-active: #d4d4d4;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: 'Inter', sans-serif;
-  --font-hud: 'Orbitron', monospace;
-  --font-mono: 'JetBrains Mono', monospace;
-  
-  --color-hud-cyan: var(--hud-cyan);
-  --color-hud-green: var(--hud-green);
-  --color-hud-yellow: var(--hud-yellow);
-  --color-hud-red: var(--hud-red);
-  --color-hud-extreme: var(--hud-extreme);
-  
-  --animate-scanline: scanline 8s linear infinite;
-  --animate-radar: radar 4s linear infinite;
-  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  --animate-blink: blink 1.5s step-end infinite;
-  --animate-grid-drift: grid-drift 20s linear infinite;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-hud: 'Inter', system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: rgba(6, 9, 13, 0.9);
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 240, 255, 0.2);
+  background: #d4d4d4;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 240, 255, 0.5);
+  background: #a3a3a3;
 }
 
-/* Military Grid Pattern Overlay */
-.grid-overlay {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(0, 240, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 240, 255, 0.04) 1px, transparent 1px);
-  pointer-events: none;
+.dashboard-shell {
+  background: var(--background);
+  min-height: 100vh;
 }
 
-/* Futuristic Scanline Effect */
-.scanlines {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%, 
-    rgba(0, 0, 0, 0.25) 50%
-  ), linear-gradient(
-    90deg,
-    rgba(255, 0, 0, 0.03),
-    rgba(0, 255, 0, 0.01),
-    rgba(0, 0, 255, 0.03)
-  );
-  background-size: 100% 4px, 6px 100%;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0.4;
-}
-
-.scanlines::before {
-  content: "";
-  display: block;
-  position: absolute;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(18, 16, 16, 0);
-  opacity: 0;
-  z-index: 99999;
-  pointer-events: none;
-}
-
-/* HUD Panel Glassmorphism */
-.hud-panel {
+.hud-panel,
+.dashboard-card {
   background: var(--panel-bg);
   border: 1px solid var(--panel-border);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.hud-panel:hover {
+.hud-panel:hover,
+.dashboard-card:hover {
   border-color: var(--panel-border-active);
-  box-shadow: 0 4px 30px rgba(0, 240, 255, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .hud-panel-active {
-  border-color: var(--hud-cyan);
-  box-shadow: 0 0 15px rgba(0, 240, 255, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
 }
 
-/* Tactical Corner brackets for HUD panels */
-.hud-corners::before,
-.hud-corners::after,
-.hud-corners-inner::before,
-.hud-corners-inner::after {
-  content: "";
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-color: var(--hud-cyan);
-  border-style: solid;
-  pointer-events: none;
-  opacity: 0.6;
-}
-
-/* Top Left */
-.hud-corners::before {
-  top: -1px;
-  left: -1px;
-  border-width: 1px 0 0 1px;
-}
-
-/* Top Right */
-.hud-corners::after {
-  top: -1px;
-  right: -1px;
-  border-width: 1px 1px 0 0;
-}
-
-/* Bottom Left */
-.hud-corners-inner::before {
-  bottom: -1px;
-  left: -1px;
-  border-width: 0 0 1px 1px;
-}
-
-/* Bottom Right */
-.hud-corners-inner::after {
-  bottom: -1px;
-  right: -1px;
-  border-width: 0 1px 1px 0;
-}
-
-/* Cybernetic Glowing Text */
-.glow-text-cyan {
-  text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
-}
-.glow-text-red {
-  text-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
-}
-.glow-text-green {
-  text-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
-}
-.glow-text-yellow {
-  text-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
-}
-
-/* Animations */
-@keyframes scanline {
-  0% {
-    transform: translateY(-100%);
-  }
-  100% {
-    transform: translateY(100%);
-  }
-}
-
-@keyframes radar {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes grid-drift {
-  0% {
-    background-position: 0 0;
-  }
-  100% {
-    background-position: 40px 40px;
-  }
-}
-
-/* Map tooltip customization */
 .scene-tooltip {
-  background: rgba(6, 9, 13, 0.95) !important;
-  border: 1px solid rgba(0, 240, 255, 0.3) !important;
-  border-radius: 4px !important;
-  color: #fff !important;
+  background: #ffffff !important;
+  border: 1px solid #e5e5e5 !important;
+  border-radius: 10px !important;
+  color: #171717 !important;
   font-family: 'Inter', sans-serif !important;
   font-size: 12px !important;
   padding: 12px !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12) !important;
+  max-width: 280px !important;
 }
 
-/* Glow ring simulation */
-.glow-ring {
-  box-shadow: 0 0 12px var(--hud-cyan);
+.glow-text-cyan {
+  text-shadow: none;
+}
+
+.scanlines,
+.grid-overlay {
+  display: none;
 }

@@ -151,7 +151,7 @@ export default function CountryIntelligenceComponent({
                       <ShieldAlert className="w-3.5 h-3.5 text-cyan-500/70" />
                       <div className="flex flex-col">
                         <span className="text-slate-200 font-semibold">{e.attacker} ➔ {e.victim}</span>
-                        <span className="text-slate-500 text-[8px]">{e.country} // {e.weapon_used}</span>
+                        <span className="text-slate-500 text-[8px]">{e.country} · {e.weapon_used}</span>
                       </div>
                     </div>
 

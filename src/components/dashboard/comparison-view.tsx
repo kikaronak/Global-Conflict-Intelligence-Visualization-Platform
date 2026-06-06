@@ -83,18 +83,17 @@ export default function ComparisonView({ conflicts, events, lang }: ComparisonVi
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         
         {/* Selector A */}
-        <div className="bg-slate-950/80 border border-slate-800 rounded p-4 relative">
-          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-          <label className="block text-[9px] font-hud text-slate-500 uppercase mb-2">
+        <div className="bg-slate-900/40 border border-slate-800 rounded p-4">
+          <label className="block text-[10px] font-hud font-semibold text-slate-400 uppercase mb-2">
             SELECT SECTOR ALPHA
           </label>
           <select
             value={conflictAId}
             onChange={(e) => setConflictAId(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-800 rounded px-3 py-2 text-xs font-hud text-slate-200 focus:outline-none focus:border-cyan-400 cursor-pointer"
+            className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs font-hud text-slate-200 focus:outline-none focus:border-indigo-400 cursor-pointer"
           >
             {conflicts.map((c) => (
-              <option key={c.id} value={c.id} disabled={c.id === conflictBId}>
+              <option key={c.id} value={c.id} disabled={c.id === conflictBId} className="bg-slate-950">
                 {c.name.toUpperCase()}
               </option>
             ))}
@@ -102,18 +101,17 @@ export default function ComparisonView({ conflicts, events, lang }: ComparisonVi
         </div>
 
         {/* Selector B */}
-        <div className="bg-slate-950/80 border border-slate-800 rounded p-4 relative">
-          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-          <label className="block text-[9px] font-hud text-slate-500 uppercase mb-2">
+        <div className="bg-slate-900/40 border border-slate-800 rounded p-4">
+          <label className="block text-[10px] font-hud font-semibold text-slate-400 uppercase mb-2">
             SELECT SECTOR BETA
           </label>
           <select
             value={conflictBId}
             onChange={(e) => setConflictBId(e.target.value)}
-            className="w-full bg-slate-900 border border-slate-800 rounded px-3 py-2 text-xs font-hud text-slate-200 focus:outline-none focus:border-cyan-400 cursor-pointer"
+            className="w-full bg-slate-950 border border-slate-800 rounded px-3 py-2 text-xs font-hud text-slate-200 focus:outline-none focus:border-indigo-400 cursor-pointer"
           >
             {conflicts.map((c) => (
-              <option key={c.id} value={c.id} disabled={c.id === conflictAId}>
+              <option key={c.id} value={c.id} disabled={c.id === conflictAId} className="bg-slate-950">
                 {c.name.toUpperCase()}
               </option>
             ))}
@@ -126,37 +124,37 @@ export default function ComparisonView({ conflicts, events, lang }: ComparisonVi
       {conflictA && conflictB && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 font-mono text-xs">
           
-          <div className="bg-slate-900/30 border border-slate-800 rounded p-3 text-center">
+          <div className="bg-slate-900/20 border border-slate-800 rounded p-3 text-center">
             <span className="text-[9px] text-slate-500 uppercase">STRIKES</span>
-            <div className="text-sm font-hud font-bold text-slate-300 mt-1 flex justify-center gap-4">
-              <span className="text-cyan-400">{statsA.strikes}</span>
+            <div className="text-sm font-hud font-bold text-slate-355 mt-1 flex justify-center gap-4">
+              <span className="text-indigo-400">{statsA.strikes}</span>
               <span className="text-slate-600">vs</span>
               <span className="text-rose-400">{statsB.strikes}</span>
             </div>
           </div>
 
-          <div className="bg-slate-900/30 border border-slate-800 rounded p-3 text-center">
+          <div className="bg-slate-900/20 border border-slate-800 rounded p-3 text-center">
             <span className="text-[9px] text-slate-500 uppercase">CASUALTIES</span>
-            <div className="text-sm font-hud font-bold text-slate-300 mt-1 flex justify-center gap-4">
-              <span className="text-cyan-400">{statsA.casualties}</span>
+            <div className="text-sm font-hud font-bold text-slate-355 mt-1 flex justify-center gap-4">
+              <span className="text-indigo-400">{statsA.casualties}</span>
               <span className="text-slate-600">vs</span>
               <span className="text-rose-400">{statsB.casualties}</span>
             </div>
           </div>
 
-          <div className="bg-slate-900/30 border border-slate-800 rounded p-3 text-center">
+          <div className="bg-slate-900/20 border border-slate-800 rounded p-3 text-center">
             <span className="text-[9px] text-slate-500 uppercase">FATALITIES</span>
-            <div className="text-sm font-hud font-bold text-slate-300 mt-1 flex justify-center gap-4">
-              <span className="text-cyan-400">{statsA.deaths}</span>
+            <div className="text-sm font-hud font-bold text-slate-355 mt-1 flex justify-center gap-4">
+              <span className="text-indigo-400">{statsA.deaths}</span>
               <span className="text-slate-600">vs</span>
               <span className="text-rose-400">{statsB.deaths}</span>
             </div>
           </div>
 
-          <div className="bg-slate-900/30 border border-slate-800 rounded p-3 text-center">
-            <span className="text-[9px] text-slate-500 uppercase">INTENSITY GAUGES</span>
-            <div className="text-sm font-hud font-bold text-slate-300 mt-1 flex justify-center gap-4">
-              <span className="text-cyan-400">{conflictA.intensity_score}%</span>
+          <div className="bg-slate-900/20 border border-slate-800 rounded p-3 text-center">
+            <span className="text-[9px] text-slate-500 uppercase">INTENSITY LEVELS</span>
+            <div className="text-sm font-hud font-bold text-slate-355 mt-1 flex justify-center gap-4">
+              <span className="text-indigo-400">{conflictA.intensity_score}%</span>
               <span className="text-slate-600">vs</span>
               <span className="text-rose-400">{conflictB.intensity_score}%</span>
             </div>
@@ -170,9 +168,8 @@ export default function ComparisonView({ conflicts, events, lang }: ComparisonVi
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           
           {/* Side by side Bar Chart */}
-          <div className="hud-panel p-4 rounded relative h-[320px] flex flex-col justify-between">
-            <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-            <h3 className="text-xs font-hud font-bold text-cyan-400/90 tracking-wider uppercase mb-3 flex items-center gap-2">
+          <div className="hud-panel p-4 rounded h-[320px] flex flex-col justify-between">
+            <h3 className="text-xs font-hud font-bold text-indigo-400 tracking-wider uppercase mb-3 flex items-center gap-2">
               <BarChart3 className="w-4 h-4" />
               <span>ALPHA VS BETA COMBAT COMPARATIVE WEIGHT</span>
             </h3>
@@ -181,9 +178,9 @@ export default function ComparisonView({ conflicts, events, lang }: ComparisonVi
                 <BarChart data={generalComparisonData}>
                   <XAxis dataKey="name" stroke="#334155" />
                   <YAxis stroke="#334155" />
-                  <Tooltip contentStyle={{ backgroundColor: '#020617', borderColor: '#00f0ff33', color: '#fff' }} />
+                  <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#6366f133', color: '#fff' }} />
                   <Legend />
-                  <Bar dataKey={conflictA.name} fill="#00f0ff" />
+                  <Bar dataKey={conflictA.name} fill="#6366f1" />
                   <Bar dataKey={conflictB.name} fill="#ef4444" />
                 </BarChart>
               </ResponsiveContainer>
@@ -191,20 +188,19 @@ export default function ComparisonView({ conflicts, events, lang }: ComparisonVi
           </div>
 
           {/* Overlapping Radar Chart */}
-          <div className="hud-panel p-4 rounded relative h-[320px] flex flex-col justify-between">
-            <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-cyan-400" />
-            <h3 className="text-xs font-hud font-bold text-cyan-400/90 tracking-wider uppercase mb-3 flex items-center gap-2">
+          <div className="hud-panel p-4 rounded h-[320px] flex flex-col justify-between">
+            <h3 className="text-xs font-hud font-bold text-indigo-400 tracking-wider uppercase mb-3 flex items-center gap-2">
               <Activity className="w-4 h-4" />
               <span>WEAPONS CLASS CORRELATION RADAR</span>
             </h3>
             <div className="flex-1 w-full text-[10px] font-mono">
               {weaponComparisonData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <RadarChart cx="50%" cy="50%" radius="70%" data={weaponComparisonData}>
+                  <RadarChart cx="50%" cy="50%" outerRadius="70%" data={weaponComparisonData}>
                     <PolarGrid stroke="#1e293b" />
                     <PolarAngleAxis dataKey="subject" stroke="#64748b" />
                     <PolarRadiusAxis stroke="#1e293b" />
-                    <Radar name={conflictA.name} dataKey={conflictA.name} stroke="#00f0ff" fill="#00f0ff" fillOpacity={0.15} />
+                    <Radar name={conflictA.name} dataKey={conflictA.name} stroke="#6366f1" fill="#6366f1" fillOpacity={0.15} />
                     <Radar name={conflictB.name} dataKey={conflictB.name} stroke="#ef4444" fill="#ef4444" fillOpacity={0.15} />
                     <Legend />
                   </RadarChart>

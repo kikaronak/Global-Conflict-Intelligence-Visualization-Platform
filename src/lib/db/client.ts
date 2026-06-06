@@ -158,4 +158,27 @@ export class DbClient {
   static resetLocalDatabase(): void {
     LocalDatabase.resetDatabase();
   }
+
+  static replaceAllEvents(events: Event[]): void {
+    LocalDatabase.replaceAllEvents(events);
+  }
+
+  /** Persist events via admin API (Supabase server-side or local fallback). */
+  static async saveEventsViaAdminApi(events: Event[]): Promise<'supabase' | 'local'> {
+    const res = await fetch('/api/admin/events', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ events }),
+    });
+    if (!res.ok) {
+      const err = (await res.json()) as { error?: string };
+      throw new Error(err.error || 'Failed to save events');
+    }
+    const data = (await res.json()) as { mode: 'supabase' | 'client' };
+    if (data.mode === 'client') {
+      LocalDatabase.replaceAllEvents(events);
+      return 'local';
+    }
+    return 'supabase';
+  }
 }
